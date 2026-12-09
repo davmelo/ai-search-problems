@@ -1,0 +1,26 @@
+Problema,Estrategia,Achou,Passos,Custo,Nos Exp.,Max. Front.,Tempo (ms)
+"Hanoi (3d, 3p)",BFS (lib),Sim,7,7.0,1273,2418,15.59
+"Hanoi (3d, 3p)",DLS lim=6 (lib),Nao,-,-,577,12,1.86
+"Hanoi (3d, 4p)",BFS (lib),Sim,5,5.0,512,2185,7.38
+"Hanoi (4d, 3p)",GraphSearch(bfs),Sim,15,15.0,71,16,0.76
+"Hanoi (4d, 3p)",A*,Sim,15,15.0,54,8,0.50
+Romenia (Arad->Buc),BFS (lib),Sim,3,450.0,24,41,0.13
+Romenia (Arad->Buc),UCS,Sim,4,418.0,13,4,0.06
+Romenia (Arad->Buc),A*,Sim,4,418.0,6,6,0.04
+Sliding 3x3 (20 steps),A* (Misplaced),Sim,18,18.0,784,491,9.65
+Sliding 3x3 (20 steps),A* (Manhattan),Sim,18,18.0,65,49,0.81
+Sliding 4x3 (12 steps),A* (Manhattan),Sim,12,12.0,13,13,0.19
+Sliding 4x4 (10 steps),A* (Manhattan),Sim,10,10.0,12,17,0.21
+8-Rainhas (n=8),DFS (lib),Sim,8,8.0,114,19,0.66
+8-Rainhas (n=8),BFS (lib),Sim,8,8.0,1966,573,16.68
+8-Rainhas (n=8),A*,Sim,8,8.0,114,19,0.89
+Robo Grid (3x2 obst),GraphSearch(bfs),Sim,7,7.0,17,3,0.18
+Robo Grid (3x2 obst),UCS,Sim,7,7.0,17,3,0.16
+Robo Grid (3x2 obst),A*,Sim,7,7.0,11,6,0.11
+Rubik 2x2 (2 giros),GraphSearch(bfs),Sim,2,2.0,26,216,1.46
+Rubik 2x2 (2 giros),UCS,Sim,2,2.0,26,216,1.51
+Rubik 2x2 (2 giros),A*,Sim,2,2.0,3,22,0.14
+"Infinito (1->8, *2=5)",GraphSearch(bfs),Sim,3,11.0,7,4,0.03
+"Infinito (1->8, *2=5)",UCS,Sim,7,7.0,8,6,0.03
+"Infinito (1->8, *2=5)",A*,Sim,7,7.0,8,6,0.04
+Infinito (1->4 so +2),DLS lim=8 (lib),Nao,-,-,9,1,0.02
