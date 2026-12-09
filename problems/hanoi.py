@@ -4,12 +4,14 @@ from typing import List, Optional, Tuple
 from search_lib.core import Action, Problem, State
 
 
+# 1) Estado
 @dataclass(frozen=True)
 class HanoiState(State):
-    """Um pino é uma tupla de discos, do fundo para o topo (disco maior = número maior)."""
+    """Cada pino é uma tupla de discos, do fundo para o topo (maior = nº maior)."""
     pegs: Tuple[Tuple[int, ...], ...]
 
 
+# 2) Ação
 class MoveDisk(Action):
     """Move o disco do topo do pino `src` para o pino `dst`."""
 
@@ -18,9 +20,7 @@ class MoveDisk(Action):
         self.dst = dst
 
     def apply(self, state: State) -> Optional[Tuple[State, float]]:
-        if not isinstance(state, HanoiState):
-            return None
-        if self.src == self.dst:
+        if not isinstance(state, HanoiState) or self.src == self.dst:
             return None
         src_peg = state.pegs[self.src]
         dst_peg = state.pegs[self.dst]
@@ -45,11 +45,9 @@ class MoveDisk(Action):
         return f"MOVER({self.src}->{self.dst})"
 
 
+# 3) Problema
 class Hanoi(Problem):
-    """Torre de Hanoi com `n_disks` discos e `n_pegs` pinos (padrão: 3).
-
-    Estado inicial: todos os discos no pino 0. Objetivo: todos no último pino.
-    """
+    """Torre de Hanoi com `n_disks` discos e `n_pegs` pinos (padrão: 3)."""
 
     def __init__(self, n_disks: int = 3, n_pegs: int = 3):
         if n_disks < 1 or n_pegs < 3:
@@ -59,9 +57,7 @@ class Hanoi(Problem):
         empty = tuple(() for _ in range(n_pegs - 1))
         self.initial_state = HanoiState((tuple(range(n_disks, 0, -1)),) + empty)
         self.goal = HanoiState(empty + (tuple(range(n_disks, 0, -1)),))
-        self._moves = [
-            MoveDisk(s, d) for s in range(n_pegs) for d in range(n_pegs) if s != d
-        ]
+        self._moves = [MoveDisk(s, d) for s in range(n_pegs) for d in range(n_pegs) if s != d]
 
     def actions(self, state: State) -> List[Action]:
         if not isinstance(state, HanoiState):
@@ -72,7 +68,7 @@ class Hanoi(Problem):
         return state == self.goal
 
     def heuristic(self, state: State) -> float:
-        """Admissível: cada disco fora do pino final precisa de pelo menos 1 movimento."""
+        """Admissível: cada disco fora do pino final precisa de pelo menos 1 passo."""
         if not isinstance(state, HanoiState):
             return 0.0
         return float(self.n_disks - len(state.pegs[-1]))

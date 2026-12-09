@@ -2,27 +2,20 @@ import pytest
 
 from search_lib import BFS, DLS
 from problems.hanoi import Hanoi, HanoiState, MoveDisk
-from tests.test_helpers import resolver
+from tests.helpers import resolver
 
 
 @pytest.mark.parametrize("n", [1, 2, 3])
 def test_bfs_acha_solucao_otima(n: int) -> None:
     problem = Hanoi(n_disks=n)
     node = resolver(BFS(problem), problem.initial_state)
-    assert node.depth == 2**n - 1
-    assert node.cost == 2**n - 1
+    assert node.depth == node.cost == 2**n - 1
 
 
-def test_dls_com_limite_otimo_acha_solucao() -> None:
+def test_dls_limite_otimo_e_curto() -> None:
     problem = Hanoi(n_disks=3)
-    node = resolver(DLS(problem, depth_limit=7), problem.initial_state)
-    assert node.depth == 7
-
-
-def test_dls_com_limite_curto_nao_acha() -> None:
-    problem = Hanoi(n_disks=3)
-    result = DLS(problem, depth_limit=6).search(problem.initial_state)
-    assert result.solution_node is None
+    assert resolver(DLS(problem, depth_limit=7), problem.initial_state).depth == 7
+    assert DLS(problem, depth_limit=6).search(problem.initial_state).solution_node is None
 
 
 def test_caminho_leva_ao_objetivo() -> None:
@@ -36,32 +29,24 @@ def test_caminho_leva_ao_objetivo() -> None:
     assert problem.is_goal(state)
 
 
-def test_mais_pinos_reduz_solucao() -> None:
-    # Com 4 pinos e 3 discos o ótimo é 5 (Frame-Stewart), menor que 2^3-1 = 7.
+def test_quatro_pinos_reduz_solucao() -> None:
+    # Com 4 pinos e 3 discos, o ótimo cai de 7 para 5 passos.
     problem = Hanoi(n_disks=3, n_pegs=4)
-    node = resolver(BFS(problem), problem.initial_state)
-    assert node.depth == 5
+    assert resolver(BFS(problem), problem.initial_state).depth == 5
 
 
-def test_acao_invalida_retorna_none() -> None:
-    problem = Hanoi(n_disks=3)
-    state = problem.initial_state
-    assert MoveDisk(1, 2).apply(state) is None   # origem vazia
-    assert MoveDisk(0, 0).apply(state) is None   # mesmo pino
-    result = MoveDisk(0, 1).apply(state)         # disco 1 -> pino 1
-    assert result is not None
-    assert MoveDisk(0, 1).apply(result[0]) is None  # disco 2 sobre disco 1
-
-
-def test_apply_nao_altera_estado_original() -> None:
-    problem = Hanoi(n_disks=3)
-    state = problem.initial_state
+def test_acao_invalida_e_imutabilidade() -> None:
+    state = Hanoi(n_disks=3).initial_state
     copia = HanoiState(state.pegs)
-    MoveDisk(0, 2).apply(state)
+    assert MoveDisk(1, 2).apply(state) is None      # origem vazia
+    assert MoveDisk(0, 0).apply(state) is None      # mesmo pino
+    first = MoveDisk(0, 1).apply(state)
+    assert first is not None
+    assert MoveDisk(0, 1).apply(first[0]) is None   # disco maior sobre menor
     assert state == copia
 
 
-def test_heuristica_admissivel_e_zero_no_objetivo() -> None:
+def test_heuristica_zero_e_admissivel() -> None:
     problem = Hanoi(n_disks=3)
-    assert problem.heuristic(problem.goal) == 0
+    assert problem.heuristic(problem.goal) == 0.0
     assert problem.heuristic(problem.initial_state) <= 2**3 - 1

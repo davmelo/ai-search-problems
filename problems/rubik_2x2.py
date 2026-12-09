@@ -18,13 +18,10 @@ _CYCLES = {
 }
 
 
+# 1) Estado
 @dataclass(frozen=True)
 class RubikState(State):
-    """24 adesivos nas faces U, R, F, D, L, B, quatro por face.
-
-    Em cada face, ordem de leitura olhando de fora. Cores de 0 a 5.
-    A validação confere as cores, sem decidir a solvabilidade física.
-    """
+    """24 adesivos nas faces U, R, F, D, L, B (4 por face, cores de 0 a 5)."""
     stickers: Tuple[int, ...] = SOLVED_STICKERS
 
     def __post_init__(self) -> None:
@@ -32,6 +29,7 @@ class RubikState(State):
             raise ValueError("Use uma tupla com quatro adesivos de cada cor (0 a 5).")
 
 
+# 2) Ação
 class RotateFace(Action):
     """Giro horário (R), anti-horário (R') ou meia-volta (R2). Custo 1."""
 
@@ -63,11 +61,9 @@ class RotateFace(Action):
         return hash(self.move)
 
 
+# 3) Problema
 class Rubik2x2(Problem):
-    """Cubo 2x2 com movimentos configuráveis e orientação global fixa.
-
-    Por padrão permite quartos de volta nas seis faces, nos dois sentidos.
-    """
+    """Cubo 2x2 com movimentos e objetivo configuráveis."""
 
     def __init__(
         self,
@@ -80,9 +76,7 @@ class Rubik2x2(Problem):
         self._moves = [RotateFace(move) for move in dict.fromkeys(allowed_moves)]
 
     def actions(self, state: State) -> List[Action]:
-        if not isinstance(state, RubikState):
-            return []
-        return list(self._moves)
+        return list(self._moves) if isinstance(state, RubikState) else []
 
     def is_goal(self, state: State) -> bool:
         return isinstance(state, RubikState) and state == self.goal

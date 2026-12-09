@@ -8,16 +8,14 @@ Position = Tuple[int, int]
 DEFAULT_ACTIONS = ("left", "right", "forward")
 
 
+# 1) Estado
 class Direction(IntEnum):
-    NORTH = 0
-    EAST = 1
-    SOUTH = 2
-    WEST = 3
+    NORTH, EAST, SOUTH, WEST = 0, 1, 2, 3
 
 
 @dataclass(frozen=True)
 class RobotState(State):
-    """Posição e direção; (0, 0) é o canto superior esquerdo do grid."""
+    """Posição (x, y) e direção; (0, 0) é o canto superior esquerdo do grid."""
     x: int
     y: int
     direction: Direction = Direction.NORTH
@@ -27,17 +25,14 @@ class RobotState(State):
             raise ValueError("direction deve ser um valor de Direction.")
 
 
+# 2) Ação
 class RobotAction(Action):
     """Gira 90 graus ou avança uma célula. Cada ação custa 1."""
 
-    def __init__(
-        self, name: str, width: int, height: int, obstacles: Iterable[Position] = ()
-    ) -> None:
+    def __init__(self, name: str, width: int, height: int, obstacles: Iterable[Position] = ()) -> None:
         if name not in DEFAULT_ACTIONS or width < 1 or height < 1:
             raise ValueError("Ação desconhecida ou dimensões inválidas.")
-        self.name = name
-        self.width = width
-        self.height = height
+        self.name, self.width, self.height = name, width, height
         self.obstacles = frozenset(obstacles)
         if any(not self._inside(x, y) for x, y in self.obstacles):
             raise ValueError("Obstáculo fora do grid.")
@@ -52,34 +47,29 @@ class RobotAction(Action):
             return None
         if self.name in ("left", "right"):
             delta = -1 if self.name == "left" else 1
-            direction = Direction((state.direction + delta) % 4)
-            return RobotState(state.x, state.y, direction), 1.0
+            return RobotState(state.x, state.y, Direction((state.direction + delta) % 4)), 1.0
 
         dx, dy = ((0, -1), (1, 0), (0, 1), (-1, 0))[state.direction]
         nx, ny = state.x + dx, state.y + dy
         if not self._inside(nx, ny) or (nx, ny) in self.obstacles:
-            return None  # não pode atravessar paredes ou sair do grid
+            return None  # não atravessa obstáculos nem sai do grid
         return RobotState(nx, ny, state.direction), 1.0
 
     def __repr__(self) -> str:
         return f"ROBOT({self.name})"
 
     def __eq__(self, other: object) -> bool:
-        return (
-            isinstance(other, RobotAction)
-            and (self.name, self.width, self.height, self.obstacles)
-            == (other.name, other.width, other.height, other.obstacles)
+        return isinstance(other, RobotAction) and (self.name, self.width, self.height, self.obstacles) == (
+            other.name, other.width, other.height, other.obstacles
         )
 
     def __hash__(self) -> int:
         return hash((self.name, self.width, self.height, self.obstacles))
 
 
+# 3) Problema
 class RobotGrid(Problem):
-    """Robô em grid com tamanho, obstáculos e ações configuráveis.
-
-    Por padrão, basta chegar à posição objetivo, em qualquer direção.
-    """
+    """Robô em grid com tamanho, obstáculos, ações e direção final configuráveis."""
 
     def __init__(
         self,
@@ -99,25 +89,16 @@ class RobotGrid(Problem):
         self.obstacles = frozenset(obstacles)
         if any(not (0 <= x < width and 0 <= y < height) for x, y in self.obstacles):
             raise ValueError("Obstáculo fora do grid.")
-        for state in (self.initial_state, self.goal):
-            if not (0 <= state.x < width and 0 <= state.y < height):
-                raise ValueError("Início ou objetivo fora do grid.")
-            if (state.x, state.y) in self.obstacles:
-                raise ValueError("Início e objetivo devem estar em células livres.")
-        self._moves = [
-            RobotAction(name, width, height, self.obstacles)
-            for name in dict.fromkeys(allowed_actions)
-        ]
+        for st in (self.initial_state, self.goal):
+            if not (0 <= st.x < width and 0 <= st.y < height) or (st.x, st.y) in self.obstacles:
+                raise ValueError("Início e objetivo devem estar dentro do grid e livres.")
+        self._moves = [RobotAction(n, width, height, self.obstacles) for n in dict.fromkeys(allowed_actions)]
 
     def actions(self, state: State) -> List[Action]:
-        if not isinstance(state, RobotState):
-            return []
-        return [m for m in self._moves if m.apply(state) is not None]
+        return [m for m in self._moves if m.apply(state) is not None] if isinstance(state, RobotState) else []
 
     def is_goal(self, state: State) -> bool:
-        if not isinstance(state, RobotState):
-            return False
-        return (state.x, state.y) == (self.goal.x, self.goal.y) and (
+        return isinstance(state, RobotState) and (state.x, state.y) == (self.goal.x, self.goal.y) and (
             not self.require_goal_direction or state.direction == self.goal.direction
         )
 
