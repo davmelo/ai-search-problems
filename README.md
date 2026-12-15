@@ -7,11 +7,14 @@ Modelagem de 7 problemas clássicos de IA e testes estruturados para validar a b
 git clone https://github.com/davmelo/ai-search-problems.git
 cd ai-search-problems
 git clone https://github.com/GustavoFelipeM/search_lib.git search_lib_repo
+git -C search_lib_repo checkout 8f119b0
 
 python -m venv .venv
 source .venv/Scripts/activate   # Windows Git Bash (ou .venv\Scripts\Activate.ps1)
 pip install -e ./search_lib_repo pytest
 ```
+
+> **Compatibilidade da `search_lib` (Importante):** este projeto foi desenvolvido e validado integralmente sobre a versão da biblioteca até o commit **`8f119b0`** (versão já incluída em `search_lib_repo/` no arquivo ZIP entregue). A equipe da `search_lib` publicou alterações posteriores no repositório (inclusive mudanças recentes próximas à entrega da 3ª VA) que alteram a compatibilidade com esta base e fazem parte dos testes falharem caso seja utilizado o `HEAD` mais novo. Para reproduzir os **67 testes** e o benchmark corretamente via `git clone`, fixe o checkout no commit `8f119b0` conforme acima.
 
 ## Execução e Validação
 ```bash
